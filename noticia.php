@@ -58,10 +58,10 @@ if (!$noticia) {
         <div class="noticia <?php echo classeImpacto($noticia['impacto']); ?>">
             <h2><?php echo htmlspecialchars($noticia['titulo']); ?></h2>
             <p><?php echo nl2br(htmlspecialchars($noticia['noticia'])); ?></p>
-            <small>Por <?php echo htmlspecialchars($noticia['autor_nome']); ?> em <?php echo date('d/m/Y H:i', strtotime($noticia['data'])); ?> | Impacto: <?php echo htmlspecialchars($noticia['impacto']); ?></small>
             <?php if ($noticia['imagem']): ?>
                 <img src="<?php echo htmlspecialchars($noticia['imagem']); ?>" alt="Imagem" class="img-fluid mt-2">
             <?php endif; ?>
+            <small>Por <?php echo htmlspecialchars($noticia['autor_nome']); ?> em <?php echo date('d/m/Y H:i', strtotime($noticia['data'])); ?> | Impacto: <?php echo htmlspecialchars($noticia['impacto']); ?></small>
         </div>
         <?php if (estaLogado() && $noticia['autor'] == $_SESSION['usuario_id']): ?>
             <a href="editar_noticia.php?id=<?php echo $noticia['id']; ?>" class="btn btn-warning">Editar</a>

@@ -1,3 +1,6 @@
+## InfityFree
+utilize esse dominio para abrir o site: vitor-dutra.kesug.com
+
 # Portal de Notícias Ambiental
 
 Este é um sistema completo de Portal de Notícias desenvolvido em PHP, aplicando os conceitos de CRUD, autenticação de usuários, banco de dados relacional (MySQL), organização em camadas e interface web responsiva.
@@ -59,3 +62,6 @@ Este é um sistema completo de Portal de Notícias desenvolvido em PHP, aplicand
 
 ## Responsividade
 O layout é responsivo e funciona em dispositivos móveis e desktop.
+
+## InfityFree
+utilize esse dominio para abrir o site: vitor-dutra.kesug.com

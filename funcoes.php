@@ -65,92 +65,66 @@ function salvarImagemUpload($file, &$erro = null) {
 
     $caminhoDestino = $pastaDestino . $nomeArquivo;
 
-    $maxWidth = 800;
-    $maxHeight = 600;
-    $info = @getimagesize($file['tmp_name']);
-    if (!$info) {
-        $erro = 'Não foi possível ler a imagem.';
+    if (!redimensionarImagemProporcional($file['tmp_name'], $caminhoDestino, 800, 600)) {
+        $erro = 'Não foi possível processar a imagem.';
         return '';
-    }
-
-    if ($info[0] > $maxWidth || $info[1] > $maxHeight) {
-        if (!redimensionarImagem($file['tmp_name'], $caminhoDestino, $tipo, $maxWidth, $maxHeight)) {
-            $erro = 'Não foi possível redimensionar a imagem. Tente outra imagem menor.';
-            return '';
-        }
-    } else {
-        if (!move_uploaded_file($file['tmp_name'], $caminhoDestino)) {
-            $erro = 'Não foi possível salvar a imagem.';
-            return '';
-        }
     }
 
     return $caminhoDestino;
 }
 
-function redimensionarImagem($origem, $destino, $tipo, $maxWidth, $maxHeight) {
-    if (!function_exists('imagecreatetruecolor')) {
-        return false;
-    }
+function redimensionarImagemProporcional($tmpName, $destino, $maxLargura, $maxAltura) {
+    list($larguraOriginal, $alturaOriginal) = getimagesize($tmpName);
 
-    $info = @getimagesize($origem);
-    if (!$info) {
-        return false;
-    }
+    // Calcula proporção
+    $ratio = min(
+        $maxLargura / $larguraOriginal,
+        $maxAltura / $alturaOriginal
+    );
 
-    list($width, $height) = $info;
-    $ratio = min($maxWidth / $width, $maxHeight / $height);
-    if ($ratio >= 1) {
-        return move_uploaded_file($origem, $destino);
-    }
+    // Controla o comportamento - permite aumentar até 1.5x
+    $ratio = min($ratio, 1.5);
 
-    $newWidth = (int)($width * $ratio);
-    $newHeight = (int)($height * $ratio);
+    $novaLargura = intval($larguraOriginal * $ratio);
+    $novaAltura  = intval($alturaOriginal * $ratio);
+
+    // Detecta tipo da imagem
+    $tipo = exif_imagetype($tmpName);
 
     switch ($tipo) {
-        case 'image/jpeg':
-            $sourceImage = imagecreatefromjpeg($origem);
+        case IMAGETYPE_JPEG:
+            $imagem = imagecreatefromjpeg($tmpName);
             break;
-        case 'image/png':
-            $sourceImage = imagecreatefrompng($origem);
-            break;
-        case 'image/gif':
-            $sourceImage = imagecreatefromgif($origem);
+        case IMAGETYPE_PNG:
+            $imagem = imagecreatefrompng($tmpName);
             break;
         default:
             return false;
     }
 
-    if (!$sourceImage) {
-        return false;
+    $novaImagem = imagecreatetruecolor($novaLargura, $novaAltura);
+
+    // Mantém transparência PNG
+    if ($tipo == IMAGETYPE_PNG) {
+        imagealphablending($novaImagem, false);
+        imagesavealpha($novaImagem, true);
     }
 
-    $resized = imagecreatetruecolor($newWidth, $newHeight);
-    if ($tipo === 'image/png' || $tipo === 'image/gif') {
-        imagecolortransparent($resized, imagecolorallocatealpha($resized, 0, 0, 0, 127));
-        imagealphablending($resized, false);
-        imagesavealpha($resized, true);
+    imagecopyresampled(
+        $novaImagem, $imagem,
+        0, 0, 0, 0,
+        $novaLargura, $novaAltura,
+        $larguraOriginal, $alturaOriginal
+    );
+
+    // Salva
+    if ($tipo == IMAGETYPE_JPEG) {
+        imagejpeg($novaImagem, $destino, 90);
+    } else {
+        imagepng($novaImagem, $destino);
     }
 
-    imagecopyresampled($resized, $sourceImage, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
-
-    $saved = false;
-    switch ($tipo) {
-        case 'image/jpeg':
-            $saved = imagejpeg($resized, $destino, 85);
-            break;
-        case 'image/png':
-            $saved = imagepng($resized, $destino, 6);
-            break;
-        case 'image/gif':
-            $saved = imagegif($resized, $destino);
-            break;
-    }
-
-    imagedestroy($sourceImage);
-    imagedestroy($resized);
-
-    return $saved;
+    return true;
 }
 
 function excluirImagemLocal($caminho) {

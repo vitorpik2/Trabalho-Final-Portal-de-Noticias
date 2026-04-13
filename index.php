@@ -46,9 +46,6 @@ $result = $conn->query($sql);
                 <h3><a href="noticia.php?id=<?php echo $noticia['id']; ?>"><?php echo htmlspecialchars($noticia['titulo']); ?></a></h3>
                 <p><?php echo htmlspecialchars(resumoNoticia($noticia['noticia'])); ?></p>
                 <small>Por <?php echo htmlspecialchars($noticia['autor_nome']); ?> em <?php echo date('d/m/Y H:i', strtotime($noticia['data'])); ?> | Impacto: <?php echo htmlspecialchars($noticia['impacto']); ?></small>
-                <?php if ($noticia['imagem']): ?>
-                    <img src="<?php echo htmlspecialchars($noticia['imagem']); ?>" alt="Imagem" class="img-fluid mt-2">
-                <?php endif; ?>
             </div>
         <?php endwhile; ?>
     </main>
